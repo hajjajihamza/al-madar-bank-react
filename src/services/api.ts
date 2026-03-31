@@ -6,7 +6,7 @@ import type { AxiosRequestConfig } from 'axios';
 // Configuration par défaut
 // ────────────────────────────────────────────────────────────
 const defaultConfig: AxiosRequestConfig = {
-    baseURL: import.meta.env.VITE_API_URL,
+    baseURL: 'http://127.0.0.1:8000/api',
     // withCredentials: true, // send cookies (Laravel Sanctum / session auth)
     headers: {
         Accept: 'application/json',
