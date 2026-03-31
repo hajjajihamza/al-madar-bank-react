@@ -119,7 +119,7 @@ src/
 ├── store/
 ├── routes/
 ├── hooks/
-├── utils/
+├── lib/
 └── App.jsx
 ```
 
