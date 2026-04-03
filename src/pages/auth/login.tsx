@@ -1,23 +1,31 @@
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card.tsx";
-import {Field, FieldDescription, FieldGroup, FieldLabel, FieldError} from "@/components/ui/field.tsx";
+import {Field, FieldDescription, FieldError, FieldGroup, FieldLabel} from "@/components/ui/field.tsx";
 import {Input} from "@/components/ui/input.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import GuestLayout from "@/layouts/guest-layout.tsx";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import {Link, useNavigate} from "react-router-dom";
+import {useForm} from "react-hook-form";
+import {zodResolver} from "@hookform/resolvers/zod";
 import * as z from "zod";
+import {useMutation} from "@tanstack/react-query";
+import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
+import {AlertCircleIcon} from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 const loginSchema = z.object({
     email: z.email("Email is invalid"),
     password: z.string().min(4, "Password must be at least 4 characters"),
 });
 
-type LoginSchema = z.infer<typeof loginSchema>;
+export type LoginSchema = z.infer<typeof loginSchema>;
 
 function Login() {
+    const navigate = useNavigate();
+    const { login } = useAuth();
     const {
         register,
         handleSubmit,
+        resetField,
         formState: { errors, isSubmitting },
     } = useForm<LoginSchema>({
         resolver: zodResolver(loginSchema),
@@ -27,16 +35,16 @@ function Login() {
         },
     });
 
-    const onSubmit = async (data: LoginSchema) => {
-        try {
-            console.log("Update profile data:", data);
-            // Simulate API call
-            await new Promise((resolve) => setTimeout(resolve, 1500));
-            alert("Profile updated successfully!");
-        } catch (error) {
-            console.error("Failed to update profile:", error);
-        }
-    };
+    const loginMutation = useMutation({
+        mutationFn: login,
+        onSuccess: () => {
+            navigate('/profile', { replace: true });
+        },
+        onError: (error) => {
+            console.error(error);
+            resetField("password");
+        },
+    });
 
     return (
         <GuestLayout>
@@ -49,7 +57,7 @@ function Login() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <form onSubmit={handleSubmit(onSubmit)}>
+                        <form onSubmit={handleSubmit(async (data) => await loginMutation.mutateAsync(data))}>
                             <FieldGroup>
                                 <Field>
                                     <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -72,6 +80,17 @@ function Login() {
                                     />
                                     <FieldError errors={[errors.password]} />
                                 </Field>
+
+                                {loginMutation.isError && (
+                                    <Alert variant="destructive" className="max-w-md">
+                                        <AlertCircleIcon />
+                                        <AlertTitle>Login failed</AlertTitle>
+                                        <AlertDescription>
+                                            {loginMutation.error?.message}
+                                        </AlertDescription>
+                                    </Alert>
+                                )}
+
                                 <Field>
                                     <Button type="submit" disabled={isSubmitting}>
                                         {isSubmitting ? "Logging in..." : "Login"}
@@ -80,7 +99,7 @@ function Login() {
                                         Login with Google
                                     </Button>
                                     <FieldDescription className="text-center">
-                                        Don&apos;t have an account? <a href="/register" className="underline underline-offset-4 hover:text-primary">Sign up</a>
+                                        Don&apos;t have an account? <Link to="/register" className="underline underline-offset-4 hover:text-primary">Sign up</Link>
                                     </FieldDescription>
                                 </Field>
                             </FieldGroup>

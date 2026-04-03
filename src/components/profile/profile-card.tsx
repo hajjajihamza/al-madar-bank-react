@@ -1,29 +1,22 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { type User } from "@/types/user";
 import {
     User as UserIcon,
     Mail,
     Calendar,
     Clock,
     Fingerprint,
-    RefreshCcw
+    RefreshCcw,
 } from "lucide-react";
 import {cn} from "@/lib/utils.ts";
 import type {ReactNode} from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { Link } from "react-router-dom";
 
 
 function ProfileCard() {
-    const data: User = {
-        id: 1,
-        first_name: "John",
-        last_name: "Doe",
-        email: "john.doe@example.com",
-        date_of_birth: "1990-01-01",
-        created_at: "2024-01-01T10:00:00Z",
-        updated_at: "2024-03-25T15:30:00Z"
-    };
+    const { user } = useAuth();
 
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleDateString(undefined, {
@@ -49,8 +42,8 @@ function ProfileCard() {
                     <UserIcon className="w-8 h-8 text-primary/80" />
                 </div>
                 <div>
-                    <CardTitle className="text-2xl font-bold tracking-tight">{data.first_name} {data.last_name}</CardTitle>
-                    <CardDescription className="text-base">{data.email}</CardDescription>
+                    <CardTitle className="text-2xl font-bold tracking-tight">{user?.first_name} {user?.last_name}</CardTitle>
+                    <CardDescription className="text-base">{user?.email}</CardDescription>
                 </div>
             </CardHeader>
             <CardContent className="space-y-6 pt-6">
@@ -58,35 +51,40 @@ function ProfileCard() {
                     <ProfileItem
                         icon={<Fingerprint className="w-4 h-4" />}
                         label="User ID"
-                        value={`#${data.id}`}
+                        value={`#${user?.id}`}
                     />
                     <ProfileItem
                         icon={<Mail className="w-4 h-4" />}
                         label="Email"
-                        value={data.email}
+                        value={user?.email}
                     />
                     <ProfileItem
                         icon={<Calendar className="w-4 h-4" />}
                         label="Date of Birth"
-                        value={formatDate(data.date_of_birth)}
+                        value={formatDate(user?.date_of_birth ?? "")}
                     />
                     <ProfileItem
                         icon={<Clock className="w-4 h-4" />}
                         label="Member Since"
-                        value={formatDateTime(data.created_at)}
+                        value={formatDateTime(user?.created_at ?? "")}
                     />
                     <ProfileItem
                         className="sm:col-span-2"
                         icon={<RefreshCcw className="w-4 h-4" />}
                         label="Last Updated"
-                        value={formatDateTime(data.updated_at)}
+                        value={formatDateTime(user?.updated_at ?? "")}
                     />
                 </div>
 
                 <Separator className="opacity-50" />
 
                 <div className="flex flex-col sm:flex-row gap-3">
-                    <Button className="font-semibold px-8">Edit Profile</Button>
+                    <Link to="/profile/edit">
+                        <Button className="font-semibold px-8">Edit Profile</Button>
+                    </Link>
+                    <Link to="/profile/edit-password">
+                        <Button className="font-semibold px-8" variant="outline">Change Password</Button>
+                    </Link>
                 </div>
             </CardContent>
         </Card>
@@ -96,7 +94,7 @@ function ProfileCard() {
 type ProfileItemProps =  {
     icon: ReactNode;
     label: string;
-    value: string;
+    value?: string;
     className?: string; // Add optional className
 }
 
@@ -105,7 +103,7 @@ const ProfileItem = ({ icon, label, value, className }: ProfileItemProps) => (
         <div className="text-muted-foreground bg-muted/30 p-2 rounded-md">{icon}</div>
         <div className="flex flex-col">
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{label}</span>
-            <span className="text-sm font-medium">{value}</span>
+            <span className="text-sm font-medium">{value ?? "N/A"}</span>
         </div>
     </div>
 );
