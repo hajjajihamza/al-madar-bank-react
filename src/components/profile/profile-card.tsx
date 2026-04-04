@@ -9,8 +9,8 @@ import {
     Fingerprint,
     RefreshCcw,
 } from "lucide-react";
-import {cn} from "@/lib/utils.ts";
-import type {ReactNode} from "react";
+import { cn } from "@/lib/utils.ts";
+import { type ReactNode } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link } from "react-router-dom";
 
@@ -79,19 +79,23 @@ function ProfileCard() {
                 <Separator className="opacity-50" />
 
                 <div className="flex flex-col sm:flex-row gap-3">
-                    <Link to="/profile/edit">
-                        <Button className="font-semibold px-8">Edit Profile</Button>
-                    </Link>
-                    <Link to="/profile/edit-password">
-                        <Button className="font-semibold px-8" variant="outline">Change Password</Button>
-                    </Link>
+                    {!user?.is_o_auth && (
+                        <>
+                            <Link to="/profile/edit">
+                                <Button className="font-semibold px-8">Edit Profile</Button>
+                            </Link>
+                            <Link to="/profile/edit-password">
+                                <Button className="font-semibold px-8" variant="outline">Change Password</Button>
+                            </Link>
+                        </>
+                    )}
                 </div>
             </CardContent>
         </Card>
     );
 }
 
-type ProfileItemProps =  {
+type ProfileItemProps = {
     icon: ReactNode;
     label: string;
     value?: string;

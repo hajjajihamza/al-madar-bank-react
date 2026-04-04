@@ -10,6 +10,7 @@ type AuthContextType = {
     isAuthenticated: boolean;
     isLoading: boolean;
     login: (data: LoginSchema) => Promise<void>;
+    loginWithToken: (token: string) => Promise<void>;
     register: (data: RegisterSchema) => Promise<void>;
     logout: () => Promise<void>;
 }
@@ -46,6 +47,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         await refetch();
     };
 
+    // New function to handle login with a directly provided token (e.g., from Google auth)
+    const loginWithToken = async (token: string) => {
+        apiService.setToken(token);
+        await refetch();
+    };
+
     // Register Mutation
     const registerMutation = useMutation({
         mutationFn: async (data: unknown) => {
@@ -75,6 +82,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isAuthenticated: !!user,
         isLoading,
         login,
+        loginWithToken,
         register,
         logout,
     };

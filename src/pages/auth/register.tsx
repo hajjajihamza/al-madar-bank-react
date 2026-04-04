@@ -144,7 +144,7 @@ function Register() {
                                     <Button type="submit" disabled={isSubmitting} className="w-full">
                                         {isSubmitting ? "Creating account..." : "Register"}
                                     </Button>
-                                    <Button variant="outline" type="button" className="w-full">
+                                    <Button variant="outline" type="button" className="w-full" onClick={() => window.location.href='http://localhost:8000/api/auth/google'}>
                                         Sign up with Google
                                     </Button>
                                     <FieldDescription className="text-center">
