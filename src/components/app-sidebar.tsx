@@ -1,7 +1,8 @@
 import { 
     User, 
     LogOut,  
-    Activity 
+    Activity, 
+    Loader2
 } from "lucide-react";
 import {
     Sidebar,
@@ -15,8 +16,33 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar.tsx";
+import { useAuth } from "@/contexts/AuthContext";
+import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 
 export function AppSidebar() {
+    const { logout } = useAuth();
+    const navigate = useNavigate();
+
+    const logoutMutation = useMutation({
+        mutationFn: logout,
+        onSuccess: () => {
+            navigate('/login', { replace: true });
+        },
+        onError: (error) => {
+            console.error(error);
+        },
+    });
+
+    const handleLogout = async (e: React.MouseEvent) => {
+        e.preventDefault();
+        try {
+            await logoutMutation.mutateAsync();
+        } catch (error) {
+            console.error("Logout failed:", error);
+        }
+    };
+
     const navItems = [
         { icon: User, label: "Profile", href: "/profile", active: true },
     ];
@@ -68,11 +94,15 @@ export function AppSidebar() {
             <SidebarFooter>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild>
-                            <a href="#">
-                                <LogOut />
+                        <SidebarMenuButton asChild onClick={handleLogout} disabled={logoutMutation.isPending} variant="outline">
+                            <button type="button">
+                                {logoutMutation.isPending ? (
+                                    <Loader2 className="size-4 animate-spin" />
+                                ) : (
+                                    <LogOut />
+                                )}
                                 <span>Logout</span>
-                            </a>
+                            </button>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>

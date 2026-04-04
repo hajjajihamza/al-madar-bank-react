@@ -3,9 +3,13 @@ import {Field, FieldDescription, FieldGroup, FieldLabel, FieldError} from "@/com
 import {Input} from "@/components/ui/input.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import GuestLayout from "@/layouts/guest-layout.tsx";
+import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
+import {useMutation} from "@tanstack/react-query";
 
 const registerSchema = z.object({
     first_name: z.string().min(2, "First name must be at least 2 characters"),
@@ -19,12 +23,15 @@ const registerSchema = z.object({
     path: ["password_confirmation"],
 });
 
-type RegisterSchema = z.infer<typeof registerSchema>;
+export type RegisterSchema = z.infer<typeof registerSchema>;
 
 function Register() {
+    const { register: registerUser } = useAuth();
+    const navigate = useNavigate();
     const {
         register,
         handleSubmit,
+        setError,
         formState: { errors, isSubmitting },
     } = useForm<RegisterSchema>({
         resolver: zodResolver(registerSchema),
@@ -38,16 +45,22 @@ function Register() {
         },
     });
 
-    const onSubmit = async (data: RegisterSchema) => {
-        try {
-            console.log("Registration data:", data);
-            // Simulate API call
-            await new Promise((resolve) => setTimeout(resolve, 1500));
-            alert("Registration successful!");
-        } catch (error) {
-            console.error("Failed to register:", error);
-        }
-    };
+    const registerMutation = useMutation({
+        mutationFn: registerUser,
+        onSuccess: () => {
+            navigate("/login");
+        },
+        onError: (error: any) => {
+            if (error.response?.data?.errors) {
+                Object.entries(error.response.data.errors).forEach(([key, messages]) => {
+                    setError(key as keyof RegisterSchema, {
+                        type: "server",
+                        message: (messages as string[])[0],
+                    });
+                });
+            }
+        },
+    });
 
     return (
         <GuestLayout>
@@ -60,7 +73,7 @@ function Register() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <form onSubmit={handleSubmit(onSubmit)}>
+                        <form onSubmit={handleSubmit(async (data) => await registerMutation.mutateAsync(data))}>
                             <FieldGroup>
                                 <div className="grid grid-cols-2 gap-4">
                                     <Field>
@@ -131,11 +144,11 @@ function Register() {
                                     <Button type="submit" disabled={isSubmitting} className="w-full">
                                         {isSubmitting ? "Creating account..." : "Register"}
                                     </Button>
-                                    <Button variant="outline" type="button" className="w-full">
+                                    <Button variant="outline" type="button" className="w-full" onClick={() => window.location.href='http://localhost:8000/api/auth/google'}>
                                         Sign up with Google
                                     </Button>
                                     <FieldDescription className="text-center">
-                                        Already have an account? <a href="/login" className="underline underline-offset-4 hover:text-primary">Login</a>
+                                        Already have an account? <Link to="/login" className="underline underline-offset-4 hover:text-primary">Login</Link>
                                     </FieldDescription>
                                 </Field>
                             </FieldGroup>

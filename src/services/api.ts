@@ -1,43 +1,27 @@
-import axios from 'axios';
+import { apiClient, mergeConfig } from '@/lib/axios';
 import type { AxiosRequestConfig } from 'axios';
-
-
-// ────────────────────────────────────────────────────────────
-// Configuration par défaut
-// ────────────────────────────────────────────────────────────
-const defaultConfig: AxiosRequestConfig = {
-    baseURL: 'http://127.0.0.1:8000/api',
-    // withCredentials: true, // send cookies (Laravel Sanctum / session auth)
-    headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest', // pour que Laravel reconnaisse la requête comme AJAX
-    },
-};
-
-// ────────────────────────────────────────────────────────────
-//  API Client
-// ────────────────────────────────────────────────────────────
-const apiClient = axios.create(defaultConfig);
-
-// ────────────────────────────────────────────────────────────
-//  Helper – merges default config with any per-call overrides
-// ────────────────────────────────────────────────────────────
-function mergeConfig(options?: AxiosRequestConfig): AxiosRequestConfig {
-    return {
-        ...defaultConfig,
-        ...options,
-        headers: {
-            ...defaultConfig.headers,
-            ...options?.headers,
-        },
-    };
-}
 
 // ────────────────────────────────────────────────────────────
 //  API Service
 // ────────────────────────────────────────────────────────────
+const TOKEN_KEY = 'auth_token';
+
 const apiService = {
+    // Set token in localStorage
+    setToken(token: string) {
+        localStorage.setItem(TOKEN_KEY, token);
+    },
+
+    // Get token from localStorage
+    getToken(): string | null {
+        return localStorage.getItem(TOKEN_KEY);
+    },
+
+    // Remove token from localStorage
+    removeToken() {
+        localStorage.removeItem(TOKEN_KEY);
+    },
+    
     /**
      * GET /api/{url}
      *
